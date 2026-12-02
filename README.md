@@ -258,4 +258,39 @@ If the Groq API is temporarily unavailable, encounters a rate limit, or returns 
 
 This ensures that users still receive useful diagnostic information even when the external AI service cannot generate a response.
 
-The
+The AI and fallback explanations are based on available monitoring information. They identify possible causes but do not independently verify the actual internal cause of a website failure.
+
+## Alerts
+
+The application records alerts when a website changes its monitoring status.
+
+- **DOWN:** Website becomes unavailable.
+- **SLOW:** Website experiences slow response.
+- **RECOVERY:** Website returns to UP after a SLOW or DOWN condition.
+
+Alerts are stored in the database and displayed on the Alerts page.
+
+## Configuration Settings
+
+Users can customize monitoring preferences through the dashboard.
+
+| Setting | Default | Supported Range |
+|---|---|---|
+| Monitoring Interval | 60 seconds | 30–300 seconds |
+| Slow Response Threshold | 1000 ms | 100–5000 ms |
+| Request Timeout | 10 seconds | 1–30 seconds |
+
+Settings are stored in the database and persist after refreshing the application.
+
+## Future Improvements
+
+- Email and notification-based alerts.
+- Historical uptime reports and downloadable analytics.
+- Advanced failure classification.
+- More detailed website performance insights.
+
+## Author
+
+**Krishna Vinod**
+
+Developed as part of the **AI Product Engineer Internship Assignment at Kuroshio AI**.
