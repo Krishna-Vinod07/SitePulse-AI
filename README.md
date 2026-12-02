@@ -13,7 +13,7 @@ The frontend is deployed on Vercel, the backend is hosted on Render, and TiDB Cl
 ## Features
 
 - **Website Management:** Add and remove websites from monitoring.
-- **Real-Time Monitoring:** Automatically checks registered websites at configurable intervals.
+- **Automatic Monitoring:** Periodically checks registered websites at configurable intervals.
 - **Status Detection:** Classifies websites as UP, SLOW, or DOWN.
 - **Monitoring Dashboard:** Displays website status, uptime percentage, and response time.
 - **Response-Time Analytics:** Visualizes website performance through historical charts.
@@ -30,6 +30,7 @@ The frontend is deployed on Vercel, the backend is hosted on Render, and TiDB Cl
 | Frontend | React.js, Vite, Tailwind CSS |
 | Backend | Python, FastAPI |
 | Database | TiDB Cloud (MySQL-compatible) |
+| Database Connectivity | PyMySQL |
 | Website Monitoring | HTTPX |
 | Scheduled Monitoring | APScheduler |
 | AI Integration | Groq API |
@@ -75,7 +76,7 @@ Make sure the following are installed:
 
 - Python 3.10 or later
 - Node.js and npm
-- MySQL Server (or a compatible TiDB database)
+- MySQL Server or a compatible TiDB database
 - Groq API key
 
 ### 1. Clone the Repository
@@ -94,7 +95,7 @@ Create a database named `sitepulse_db`:
 CREATE DATABASE sitepulse_db;
 ```
 
-Configure the following database tables:
+The application uses the following database tables:
 
 - `websites`
 - `monitoring_history`
@@ -282,12 +283,35 @@ Users can customize monitoring preferences through the dashboard.
 
 Settings are stored in the database and persist after refreshing the application.
 
+## Design Choices
+
+- **React.js:** Selected to build an interactive and responsive dashboard.
+- **FastAPI:** Used to develop the backend and expose REST APIs.
+- **TiDB Cloud:** Selected for persistent, MySQL-compatible database storage.
+- **APScheduler:** Handles periodic website monitoring.
+- **HTTPX:** Performs website availability checks and measures response times.
+- **Groq API:** Provides AI-powered explanations of detected website issues.
+- **Rule-Based Fallback:** Ensures that users receive explanations even when the external AI service is unavailable.
+
+## AI Tools Used
+
+- **Groq API:** Used to generate explanations of website monitoring issues and suggest possible troubleshooting actions.
+- **AI-Assisted Development Tools:** Used during development for coding assistance, debugging, and implementation support.
+
+## Limitations
+
+- Monitoring depends on the availability of the backend service.
+- The free hosting environment may experience temporary inactivity or cold starts.
+- AI explanations identify possible causes based on monitoring data and cannot guarantee the actual root cause.
+- External AI availability and rate limits may affect AI-generated explanations.
+
 ## Future Improvements
 
 - Email and notification-based alerts.
 - Historical uptime reports and downloadable analytics.
 - Advanced failure classification.
 - More detailed website performance insights.
+- Improved continuous monitoring infrastructure.
 
 ## Author
 
