@@ -1,0 +1,455 @@
+
+/* =========================================
+   SITEPULSE AI - GLOBAL STYLES
+========================================= */
+
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Inter, Arial, sans-serif;
+  background: #0B0D1D;
+  color: white;
+}
+
+button {
+  cursor: pointer;
+}
+
+
+/* =========================================
+   SIDEBAR AMBIENT ENERGY EFFECT
+========================================= */
+
+.sidebar-ambient {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 350px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  isolation: isolate;
+}
+
+/* Purple illumination */
+
+.sidebar-glow {
+  position: absolute;
+  width: 280px;
+  height: 250px;
+  bottom: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse,
+    rgba(147, 51, 234, 0.55),
+    rgba(124, 58, 237, 0.22) 45%,
+    transparent 75%
+  );
+  filter: blur(45px);
+  animation: glowPulse 4s ease-in-out infinite alternate;
+}
+
+/* Neon energy waves */
+
+.sidebar-energy-lines {
+  position: absolute;
+  width: 150%;
+  height: 340px;
+  left: -25%;
+  bottom: -15px;
+  overflow: visible;
+}
+
+.energy-line {
+  fill: none;
+  stroke: url(#energyGradient);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 18 10;
+  filter: drop-shadow(0 0 7px #A855F7);
+}
+
+.line-one {
+  animation:
+    energyFlow 6s linear infinite,
+    lineFloat 5s ease-in-out infinite alternate;
+}
+
+.line-two {
+  stroke-width: 2;
+  opacity: 0.8;
+  animation:
+    energyFlow 9s linear infinite reverse,
+    lineFloat 6s ease-in-out infinite alternate-reverse;
+}
+
+.line-three {
+  stroke-width: 1.6;
+  opacity: 0.65;
+  animation:
+    energyFlow 12s linear infinite,
+    lineFloat 7s ease-in-out infinite alternate;
+}
+
+
+/* Rising bubbles */
+
+.energy-bubble {
+  position: absolute;
+  bottom: -25px;
+  border-radius: 50%;
+  border: 1px solid rgba(216, 180, 254, 0.8);
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(233, 213, 255, 0.95),
+    rgba(168, 85, 247, 0.35) 55%,
+    transparent
+  );
+  box-shadow:
+    0 0 12px rgba(168, 85, 247, 0.8),
+    0 0 25px rgba(147, 51, 234, 0.4);
+  animation: bubbleRise linear infinite;
+}
+
+.bubble-one {
+  width: 13px;
+  height: 13px;
+  left: 15%;
+  animation-duration: 7s;
+}
+
+.bubble-two {
+  width: 8px;
+  height: 8px;
+  left: 38%;
+  animation-duration: 9s;
+  animation-delay: 2s;
+}
+
+.bubble-three {
+  width: 17px;
+  height: 17px;
+  left: 70%;
+  animation-duration: 8s;
+  animation-delay: 1s;
+}
+
+.bubble-four {
+  width: 10px;
+  height: 10px;
+  left: 85%;
+  animation-duration: 10s;
+  animation-delay: 3s;
+}
+
+.bubble-five {
+  width: 12px;
+  height: 12px;
+  left: 50%;
+  animation-duration: 11s;
+  animation-delay: 4s;
+}
+
+.bubble-six {
+  width: 7px;
+  height: 7px;
+  left: 25%;
+  animation-duration: 8s;
+  animation-delay: 5s;
+}
+
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes energyFlow {
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+@keyframes lineFloat {
+  from {
+    transform: translateY(-14px);
+  }
+
+  to {
+    transform: translateY(18px);
+  }
+}
+
+@keyframes bubbleRise {
+  0% {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.9;
+  }
+
+  50% {
+    transform: translate(20px, -160px) scale(1.15);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: translate(-15px, -350px) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes glowPulse {
+  from {
+    opacity: 0.35;
+    transform: translateX(-50%) scale(0.85);
+  }
+
+  to {
+    opacity: 0.75;
+    transform: translateX(-50%) scale(1.2);
+  }
+}
+
+
+/* =========================================
+   GLOBAL LIGHT THEME
+========================================= */
+
+/* Main application background */
+
+body:has(.sitepulse-app[data-theme="light"]) {
+  background: #F3F4F8;
+  color: #1F2937;
+}
+
+.theme-light {
+  background: #F3F4F8 !important;
+  color: #1F2937 !important;
+  color-scheme: light;
+}
+
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.theme-light aside,
+.theme-light .sidebar {
+  background: #FFFFFF !important;
+  color: #1F2937 !important;
+  border-color: #E5E7EB !important;
+}
+
+
+/* =========================================
+   NAVBAR
+========================================= */
+
+.theme-light header {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-color: #E5E7EB !important;
+  color: #1F2937 !important;
+}
+
+
+/* =========================================
+   MAIN CONTENT BACKGROUNDS
+========================================= */
+
+.theme-light [class~="bg-[#0B0D1D]"],
+.theme-light [class~="bg-[#101225]"],
+.theme-light [class~="bg-[#15172C]"],
+.theme-light [class~="bg-[#171A32]"],
+.theme-light [class~="bg-[#1A1D36]"],
+.theme-light [class~="bg-[#1D1938]"],
+.theme-light [class~="bg-[#191B34]"],
+.theme-light [class~="bg-[#252744]"] {
+  background-color: #FFFFFF !important;
+}
+
+
+/* Dashboard cards and panels */
+
+.theme-light [class*="bg-gradient-to-br"] {
+  background-image: none !important;
+  background-color: #FFFFFF !important;
+}
+
+.theme-light [class~="bg-black/10"],
+.theme-light [class~="bg-black/20"] {
+  background-color: #F3F4F8 !important;
+}
+
+
+/* =========================================
+   TEXT COLORS
+========================================= */
+
+.theme-light .text-white {
+  color: #1F2937 !important;
+}
+
+.theme-light .text-gray-100,
+.theme-light .text-gray-200,
+.theme-light .text-gray-300 {
+  color: #374151 !important;
+}
+
+.theme-light .text-gray-400 {
+  color: #6B7280 !important;
+}
+
+.theme-light .text-gray-500,
+.theme-light .text-gray-600 {
+  color: #6B7280 !important;
+}
+
+
+/* =========================================
+   BORDERS AND DIVIDERS
+========================================= */
+
+.theme-light [class*="border-white"] {
+  border-color: #E5E7EB !important;
+}
+
+.theme-light [class*="border-purple-500"] {
+  border-color: #E9D5FF !important;
+}
+
+
+/* =========================================
+   INPUTS AND SEARCH
+========================================= */
+
+.theme-light input,
+.theme-light select,
+.theme-light textarea {
+  background-color: #FFFFFF;
+  color: #1F2937;
+  border-color: #D1D5DB;
+}
+
+.theme-light input::placeholder,
+.theme-light textarea::placeholder {
+  color: #9CA3AF;
+}
+
+.theme-light input:focus,
+.theme-light select:focus,
+.theme-light textarea:focus {
+  border-color: #A855F7;
+}
+
+
+/* =========================================
+   TABLES
+========================================= */
+
+.theme-light table {
+  color: #1F2937;
+}
+
+.theme-light th {
+  color: #6B7280;
+}
+
+.theme-light td {
+  color: #374151;
+}
+
+.theme-light tr {
+  border-color: #E5E7EB;
+}
+
+
+/* =========================================
+   DROPDOWNS AND POPUPS
+========================================= */
+
+.theme-light [class*="shadow-2xl"],
+.theme-light [class*="shadow-lg"] {
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+}
+
+
+/* =========================================
+   HOVER EFFECTS
+========================================= */
+
+.theme-light button:hover {
+  transition: all 0.2s ease;
+}
+
+
+/* =========================================
+   CHARTS
+========================================= */
+
+.theme-light .recharts-cartesian-grid line {
+  stroke: #E5E7EB;
+}
+
+.theme-light .recharts-text {
+  fill: #6B7280;
+}
+
+.theme-light .recharts-tooltip-wrapper {
+  color: #1F2937;
+}
+
+
+/* =========================================
+   SCROLLBARS
+========================================= */
+
+.theme-light ::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+}
+
+.theme-light ::-webkit-scrollbar-track {
+  background: #F3F4F8;
+}
+
+
+/* =========================================
+   SMOOTH THEME TRANSITION
+========================================= */
+
+.sitepulse-app,
+.sitepulse-app > div,
+.sitepulse-app aside,
+.sitepulse-app header {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-ambient,
+  .sidebar-ambient * {
+    animation: none !important;
+  }
+}
