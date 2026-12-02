@@ -2,14 +2,23 @@
 
 An intelligent website monitoring system that continuously checks website availability, tracks response times, identifies performance issues, and uses AI to explain potential causes of website failures.
 
+## Live Deployment
+
+- **Live Website:** https://site-pulse-ai-six.vercel.app/
+- **Backend API:** https://sitepulse-ai-backend.onrender.com/
+- **API Documentation (Swagger):** https://sitepulse-ai-backend.onrender.com/docs
+
+The frontend is deployed on Vercel, the backend is hosted on Render, and TiDB Cloud is used as the MySQL-compatible cloud database.
+
 ## Features
 
 - **Website Management:** Add and remove websites from monitoring.
 - **Real-Time Monitoring:** Automatically checks registered websites at configurable intervals.
 - **Status Detection:** Classifies websites as UP, SLOW, or DOWN.
 - **Monitoring Dashboard:** Displays website status, uptime percentage, and response time.
-- **Response-Time Analytics:** Visualizes website performance through charts.
-- **AI-Powered Analysis:** Uses Groq AI to explain website issues and suggest possible solutions.
+- **Response-Time Analytics:** Visualizes website performance through historical charts.
+- **AI-Powered Analysis:** Uses the Groq API to explain website issues, identify possible causes, and suggest troubleshooting actions.
+- **Fallback Analysis:** Provides rule-based explanations when the external AI service is unavailable or returns an empty response.
 - **Alert Management:** Records DOWN, SLOW, and RECOVERY alerts.
 - **Configurable Settings:** Customize monitoring interval, slow-response threshold, and request timeout.
 - **Light and Dark Themes:** Switch between dashboard themes.
@@ -20,25 +29,27 @@ An intelligent website monitoring system that continuously checks website availa
 |---|---|
 | Frontend | React.js, Vite, Tailwind CSS |
 | Backend | Python, FastAPI |
-| Database | MySQL |
+| Database | TiDB Cloud (MySQL-compatible) |
 | Website Monitoring | HTTPX |
 | Scheduled Monitoring | APScheduler |
 | AI Integration | Groq API |
 | Charts | Recharts |
 | Icons | Lucide React |
+| Frontend Hosting | Vercel |
+| Backend Hosting | Render |
 
 ## Project Structure
 
 ```text
-PulseWatch-AI/
+SitePulse-AI/
 │
 ├── backend/
 │   ├── main.py
 │   ├── database.py
 │   ├── monitoring.py
 │   ├── ai_analysis.py
-│   ├── .env
-│   └── requirements.txt
+│   ├── requirements.txt
+│   └── .env.example
 │
 ├── frontend/
 │   ├── src/
@@ -52,45 +63,53 @@ PulseWatch-AI/
 │   ├── package.json
 │   └── vite.config.js
 │
+├── .gitignore
 └── README.md
 ```
 
-## How to Run the Project
+## How to Run the Project Locally
 
 ### Prerequisites
 
+Make sure the following are installed:
+
 - Python 3.10 or later
 - Node.js and npm
-- MySQL Server
+- MySQL Server (or a compatible TiDB database)
 - Groq API key
 
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd PulseWatch-AI
+git clone https://github.com/Krishna-Vinod07/SitePulse-AI.git
+
+cd SitePulse-AI
 ```
 
-### 2. Configure the MySQL Database
+### 2. Configure the Database
 
-Start MySQL and create the database:
+Create a database named `sitepulse_db`:
 
 ```sql
 CREATE DATABASE sitepulse_db;
 ```
 
-Configure the required database tables:
+Configure the following database tables:
 
-- websites
-- monitoring_history
-- alerts
-- app_settings
+- `websites`
+- `monitoring_history`
+- `alerts`
+- `app_settings`
 
-The application uses these tables to store registered websites, monitoring history, alerts, and monitoring configurations.
+These tables store registered websites, monitoring history, alerts, and application settings.
+
+The application uses MySQL-compatible database connectivity through PyMySQL.
 
 ### 3. Configure Backend Environment Variables
 
 Create a `.env` file inside the `backend` folder.
+
+Add the following configuration:
 
 ```env
 DB_HOST=localhost
@@ -99,36 +118,42 @@ DB_USER=root
 DB_PASSWORD=YOUR_MYSQL_PASSWORD
 DB_NAME=sitepulse_db
 
+DB_SSL=false
+
 GROQ_API_KEY=YOUR_GROQ_API_KEY
-GROQ_MODEL=openai/gpt-oss-120b
+GROQ_MODEL=openai/gpt-oss-20b
 ```
 
-Replace the placeholder values with your own credentials. Never upload your `.env` file or API keys to GitHub.
+Replace the placeholder values with your actual database credentials and Groq API key.
+
+For a TiDB Cloud connection, use the database host, port, username, password, and SSL configuration provided by TiDB Cloud.
+
+**Important:** Never upload your `.env` file or API keys to GitHub. Keep all credentials private.
 
 ### 4. Start the Backend
 
-Open a terminal:
+Open a terminal and navigate to the backend directory:
 
 ```bash
 cd backend
 ```
 
-Create and activate a virtual environment:
+Create a virtual environment:
 
 ```bash
 python -m venv venv
 ```
 
-On Windows:
+Activate the virtual environment on Windows:
 
 ```bash
 venv\Scripts\activate
 ```
 
-Install dependencies:
+Install the required dependencies:
 
 ```bash
-pip install fastapi uvicorn pymysql python-dotenv httpx apscheduler groq
+pip install -r requirements.txt
 ```
 
 Start the FastAPI server:
@@ -139,24 +164,30 @@ uvicorn main:app --reload
 
 Backend URL:
 
-`http://127.0.0.1:8000`
+http://127.0.0.1:8000
 
 API documentation:
 
-`http://127.0.0.1:8000/docs`
+http://127.0.0.1:8000/docs
 
 ### 5. Start the Frontend
 
-Open another terminal:
+Open another terminal and navigate to the frontend directory:
 
 ```bash
 cd frontend
 ```
 
-Install dependencies:
+Install the dependencies:
 
 ```bash
 npm install
+```
+
+Create a `.env` file inside the frontend folder:
+
+```env
+VITE_API_URL=http://127.0.0.1:8000
 ```
 
 Start the development server:
@@ -165,19 +196,19 @@ Start the development server:
 npm run dev
 ```
 
-Open the frontend in your browser:
+Open the application in your browser:
 
-`http://localhost:5173`
+http://localhost:5173
 
 ## Website Monitoring Logic
 
-The backend periodically sends HTTP requests to registered websites and records their status and response time.
+The backend periodically sends HTTP requests to registered websites and records their availability status and response time.
 
 ### Monitoring Frequency
 
 - Default monitoring interval: 60 seconds.
 - The interval can be changed through the Settings page.
-- The supported interval range is 30–300 seconds.
+- Supported interval range: 30–300 seconds.
 - An initial monitoring check is also triggered when the backend starts.
 
 ### Website Status Classification
@@ -190,13 +221,17 @@ The backend periodically sends HTTP requests to registered websites and records 
 
 The default slow-response threshold is 1000 ms.
 
-The request timeout is configurable, with a default of 10 seconds.
+The request timeout is configurable, with a default value of 10 seconds.
 
 ### Uptime Calculation
 
-The system calculates uptime using stored monitoring history over the previous 30 days.
+The system calculates website uptime using stored monitoring history over the previous 30 days.
 
-UP and SLOW checks are considered available. DOWN checks are considered unavailable.
+- UP checks are considered available.
+- SLOW checks are also considered available.
+- DOWN checks are considered unavailable.
+
+Uptime percentage is calculated based on the number of available monitoring checks relative to the total recorded checks.
 
 ## AI-Powered Issue Analysis
 
@@ -204,7 +239,7 @@ SitePulse AI integrates the Groq API to generate understandable explanations for
 
 The monitoring system collects relevant information, including:
 
-- Website URL and name
+- Website name and URL
 - Current monitoring status
 - Response time
 - HTTP status code, when available
@@ -217,39 +252,10 @@ This information is provided to the AI model to generate:
 3. **Recommended Actions** – Suggested troubleshooting steps.
 4. **Overall Assessment** – A brief summary of website health.
 
-The AI provides possible explanations based on the available monitoring information. It does not independently verify the actual internal cause of a website failure.
+### Fallback Analysis
 
-## Alerts
+If the Groq API is temporarily unavailable, encounters a rate limit, or returns an empty response, the application provides a rule-based fallback explanation.
 
-The application records alerts when a website changes status:
+This ensures that users still receive useful diagnostic information even when the external AI service cannot generate a response.
 
-- **DOWN:** Website becomes unavailable.
-- **SLOW:** Website experiences slow response.
-- **RECOVERY:** Website returns to UP after a SLOW or DOWN condition.
-
-Alerts are stored in MySQL and displayed on the Alerts page.
-
-## Configuration Settings
-
-Users can customize the following settings through the dashboard:
-
-| Setting | Default | Supported Range |
-|---|---:|---:|
-| Monitoring Interval | 60 seconds | 30–300 seconds |
-| Slow Response Threshold | 1000 ms | 100–5000 ms |
-| Request Timeout | 10 seconds | 1–30 seconds |
-
-Settings are stored in MySQL and persist after refreshing the application.
-
-## Future Improvements
-
-- Email and notification-based alerts.
-- Historical uptime reports and downloadable analytics.
-- Advanced failure classification.
-- More detailed website performance insights.
-
-## Author
-
-**Krishna Vinod**
-
-Developed as part of the AI Product Engineer Internship assignment at Kuroshio AI.
+The
