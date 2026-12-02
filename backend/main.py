@@ -25,7 +25,6 @@ app = FastAPI(
 # CORS CONFIGURATION
 # ==================================================
 
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -36,7 +35,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 
 
 # ==================================================
@@ -55,6 +53,79 @@ class SettingsUpdate(BaseModel):
 
 
 # ==================================================
+# FALLBACK AI EXPLANATION
+# ==================================================
+
+def generate_fallback_explanation(
+    status,
+    response_time,
+    status_code
+):
+    """
+    Generate a rule-based explanation when Groq
+    is unavailable or returns an empty response.
+    """
+
+    if status == "DOWN":
+
+        if status_code is not None:
+            reason = (
+                f"The monitoring request received HTTP "
+                f"status code {status_code}."
+            )
+        else:
+            reason = (
+                "The monitoring request failed or the "
+                "website could not be reached."
+            )
+
+        return f"""
+WHAT HAPPENED?
+
+The website is currently unavailable. {reason}
+
+POSSIBLE CAUSES:
+
+1. The website server may be unavailable.
+2. A network or connection problem may have occurred.
+3. The website may be rejecting monitoring requests.
+
+RECOMMENDED ACTIONS:
+
+1. Open the website manually and verify its availability.
+2. Check the web server and hosting logs.
+3. Investigate network connectivity and server configuration.
+
+OVERALL ASSESSMENT:
+
+The website is DOWN and requires investigation.
+"""
+
+    return f"""
+WHAT HAPPENED?
+
+The website is responding slowly. Its measured response
+time is {response_time} milliseconds.
+
+POSSIBLE CAUSES:
+
+1. High server load.
+2. Network latency.
+3. Slow application or backend processing.
+
+RECOMMENDED ACTIONS:
+
+1. Check server resource usage.
+2. Review application performance.
+3. Monitor response times over subsequent checks.
+
+OVERALL ASSESSMENT:
+
+The website is SLOW and its performance should be investigated.
+"""
+
+
+# ==================================================
 # SCHEDULER
 # ==================================================
 
@@ -62,12 +133,13 @@ scheduler = BackgroundScheduler()
 
 
 def get_saved_monitoring_interval():
-    """Read the saved monitoring interval from MySQL."""
+    """Read the saved monitoring interval from the database."""
 
     connection = get_connection()
 
     try:
         with connection.cursor() as cursor:
+
             cursor.execute(
                 """
                 SELECT monitoring_interval
@@ -84,6 +156,7 @@ def get_saved_monitoring_interval():
             return 60
 
     except Exception as error:
+
         print("Could not load monitoring interval:", error)
         return 60
 
@@ -120,7 +193,9 @@ def start_monitoring():
 
         print("SitePulse AI monitoring scheduler started.")
         print("Initial monitoring check scheduled.")
-        print(f"Websites will be checked every {interval} seconds.")
+        print(
+            f"Websites will be checked every {interval} seconds."
+        )
 
 
 @app.on_event("shutdown")
@@ -175,6 +250,7 @@ def add_website(website: WebsiteCreate):
         }
 
     except Exception as error:
+
         raise HTTPException(
             status_code=500,
             detail=str(error)
@@ -209,6 +285,7 @@ def get_websites():
         return websites
 
     except Exception as error:
+
         raise HTTPException(
             status_code=500,
             detail=str(error)
@@ -249,6 +326,7 @@ def delete_website(website_id: int):
         raise
 
     except Exception as error:
+
         raise HTTPException(
             status_code=500,
             detail=str(error)
@@ -324,6 +402,7 @@ def get_monitoring_history(website_id: int):
         raise
 
     except Exception as error:
+
         raise HTTPException(
             status_code=500,
             detail=str(error)
@@ -371,6 +450,7 @@ def get_alerts(
         return alerts
 
     except Exception as error:
+
         raise HTTPException(
             status_code=500,
             detail=str(error)
@@ -415,23 +495,27 @@ def get_ai_analysis(website_id: int):
                 )
 
             if website["status"] == "PENDING":
+
                 return {
                     "website": website["name"],
                     "status": "PENDING",
                     "explanation": (
                         "This website has not been monitored yet. "
                         "Please wait for the first monitoring check."
-                    )
+                    ),
+                    "analysis_type": "system"
                 }
 
             if website["status"] == "UP":
+
                 return {
                     "website": website["name"],
                     "status": "UP",
                     "explanation": (
                         "This website is currently healthy and "
                         "responding normally. No issue analysis is required."
-                    )
+                    ),
+                    "analysis_type": "system"
                 }
 
             cursor.execute(
@@ -459,7 +543,10 @@ def get_ai_analysis(website_id: int):
 
     except Exception as error:
 
-        print("Database error during AI analysis:", error)
+        print(
+            "Database error during AI analysis:",
+            error
+        )
 
         raise HTTPException(
             status_code=500,
@@ -469,7 +556,12 @@ def get_ai_analysis(website_id: int):
     finally:
         connection.close()
 
+    # --------------------------------------------------
+    # TRY GROQ AI
+    # --------------------------------------------------
+
     try:
+
         explanation = generate_ai_explanation(
             website_name=website["name"],
             website_url=website["url"],
@@ -478,25 +570,57 @@ def get_ai_analysis(website_id: int):
             status_code=status_code
         )
 
-        return {
-            "website": website["name"],
-            "status": website["status"],
-            "response_time": response_time,
-            "status_code": status_code,
-            "explanation": explanation
-        }
+        # Check whether Groq returned actual text.
+        if explanation and explanation.strip():
+
+            print(
+                f"Groq AI analysis generated for "
+                f"{website['name']}."
+            )
+
+            return {
+                "website": website["name"],
+                "status": website["status"],
+                "response_time": response_time,
+                "status_code": status_code,
+                "explanation": explanation.strip(),
+                "analysis_type": "groq"
+            }
+
+        print(
+            f"Groq returned an empty response for "
+            f"{website['name']}."
+        )
 
     except Exception as error:
 
-        print("Groq AI error:", error)
-
-        raise HTTPException(
-            status_code=502,
-            detail=(
-                "AI analysis is temporarily unavailable. "
-                "Please try again."
-            )
+        print(
+            f"Groq AI unavailable for {website['name']}:",
+            repr(error)
         )
+
+    # --------------------------------------------------
+    # FALLBACK EXPLANATION
+    # --------------------------------------------------
+
+    print(
+        f"Using fallback explanation for {website['name']}."
+    )
+
+    fallback_explanation = generate_fallback_explanation(
+        status=website["status"],
+        response_time=response_time,
+        status_code=status_code
+    )
+
+    return {
+        "website": website["name"],
+        "status": website["status"],
+        "response_time": response_time,
+        "status_code": status_code,
+        "explanation": fallback_explanation.strip(),
+        "analysis_type": "fallback"
+    }
 
 
 # ==================================================
@@ -527,7 +651,10 @@ def get_settings():
             if not settings:
                 raise HTTPException(
                     status_code=404,
-                    detail="Application settings not found. Please initialize the settings table."
+                    detail=(
+                        "Application settings not found. "
+                        "Please initialize the settings table."
+                    )
                 )
 
         return settings
